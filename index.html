@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Micro-Climate Monitor for Urban Greenhouses</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            height: fit-content;
+        }
+
+        .status-section {
+            margin-bottom: 25px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.comfortable {
+            background-color: #27ae60;
+        }
+
+        .status-indicator.warning {
+            background-color: #f39c12;
+        }
+
+        .status-indicator.danger {
+            background-color: #e74c3c;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .status-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .problem-statement {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .problem-statement h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .problem-statement p {
+            color: #7f8c8d;
+            line-height: 1.8;
+            font-size: 0.9em;
+            text-align: justify;
+        }
+
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-header h3 {
+            color: #2c3e50;
+            font-size: 1.3em;
+            margin: 0;
+        }
+
+        .dashboard-link-small {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85em;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .dashboard-link-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .readings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .readings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .reading-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reading-card.temp {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .reading-card.humidity {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .reading-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .reading-value {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+
+        .reading-unit {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            margin-left: 5px;
+        }
+
+        .reading-status {
+            margin-top: 15px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .reading-status.optimal {
+            background: #27ae60;
+            color: white;
+        }
+
+        .reading-status.warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .reading-status.danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .reading-status.loading {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .alert-section {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-section.danger {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .alert-section.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .alert-icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .alert-title {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .alert-message {
+            color: #495057;
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        .alert-actions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .alert-actions ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .alert-actions li {
+            padding: 5px 0;
+            color: #495057;
+            font-size: 0.9em;
+        }
+
+        .alert-actions li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .timestamp {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.85em;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Siren Alert Styles */
+        .siren-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(255, 0, 0, 0.5);
+            border: 3px solid #e74c3c;
+            animation: sirenPulse 1s infinite;
+        }
+
+        .siren-alert.active {
+            display: flex;
+        }
+
+        @keyframes sirenPulse {
+            0%, 100% { 
+                box-shadow: 0 10px 40px rgba(255, 0, 0, 0.5);
+                border-color: #e74c3c;
+            }
+            50% { 
+                box-shadow: 0 10px 40px rgba(255, 0, 0, 1);
+                border-color: #ff0000;
+            }
+        }
+
+        .siren-light {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff0000 0%, #8b0000 100%);
+            position: relative;
+            animation: rotateLight 0.5s linear infinite;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .siren-light::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, transparent 70%);
+        }
+
+        .siren-light::after {
+            content: '⚠️';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            z-index: 1;
+        }
+
+        @keyframes rotateLight {
+            0% { 
+                transform: rotate(0deg);
+                filter: hue-rotate(0deg);
+            }
+            25% {
+                filter: hue-rotate(90deg);
+            }
+            50% { 
+                transform: rotate(180deg);
+                filter: hue-rotate(180deg);
+            }
+            75% {
+                filter: hue-rotate(270deg);
+            }
+            100% { 
+                transform: rotate(360deg);
+                filter: hue-rotate(360deg);
+            }
+        }
+
+        .siren-text {
+            color: #ff0000;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-top: 15px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .siren-mute-btn {
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        .siren-mute-btn:hover {
+            background: #34495e;
+        }
+
+        @media (max-width: 768px) {
+            .siren-alert {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+                padding: 15px;
+            }
+
+            .siren-light {
+                width: 60px;
+                height: 60px;
+            }
+
+            .siren-text {
+                font-size: 1em;
+                margin-top: 10px;
+            }
+        }
+
+        footer {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 20px;
+        }
+
+        footer h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer-section h4 {
+            color: #34495e;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .footer-section ul {
+            list-style: none;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            line-height: 1.8;
+        }
+
+        .footer-section ul li:before {
+            content: "→ ";
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tech-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌱 Smart Micro-Climate Monitor</h1>
+            <p class="subtitle">Real-time Temperature & Humidity Monitoring for Urban Greenhouses</p>
+        </header>
+
+        <div class="content-grid">
+            <div class="info-card">
+                <div class="status-section">
+                    <div class="status-text">
+                        <span class="status-indicator comfortable" id="statusIndicator"></span>
+                        <span id="statusText">Monitoring...</span>
+                    </div>
+                    <div class="status-description" id="statusDescription">
+                        System is actively monitoring your greenhouse environment. Optimal ranges for most crops: 
+                        <strong>Temperature: 18-25°C</strong>, <strong>Humidity: 40-70% RH</strong>.
+                    </div>
+                </div>
+
+                <div class="problem-statement">
+                    <h3>Why This Matters</h3>
+                    <p>
+                        Urban and small-scale farmers growing high-value crops (leafy greens, herbs, tomatoes) 
+                        in balconies, terraces, and compact greenhouses face critical challenges. These crops 
+                        are extremely sensitive to temperature and humidity fluctuations. Sudden heat waves, 
+                        excessive humidity (leading to fungal growth), or cold nights can go unnoticed, 
+                        resulting in yield loss and plant stress.
+                    </p>
+                    <p style="margin-top: 15px;">
+                        This system provides real-time, browser-based monitoring that can later be extended 
+                        with automated alerts and control actions (fans, misting, heating) for data-driven 
+                        agriculture.
+                    </p>
+                </div>
+            </div>
+
+            <div class="dashboard-container">
+                <div class="dashboard-header">
+                    <h3>📊 Current Readings</h3>
+                    <a href="https://jayasuryamurali.grafana.net/public-dashboards/d194059c613d420ea27bcd69063dcf5e" 
+                       target="_blank" 
+                       class="dashboard-link-small">
+                        View Full Dashboard →
+                    </a>
+                </div>
+
+                <div class="readings-grid">
+                    <div class="reading-card temp">
+                        <div class="reading-label">Temperature</div>
+                        <div class="reading-value">
+                            <span id="tempValue">--</span>
+                            <span class="reading-unit">°C</span>
+                        </div>
+                        <div class="reading-status loading" id="tempStatus">Loading...</div>
+                    </div>
+
+                    <div class="reading-card humidity">
+                        <div class="reading-label">Humidity</div>
+                        <div class="reading-value">
+                            <span id="humidityValue">--</span>
+                            <span class="reading-unit">%</span>
+                        </div>
+                        <div class="reading-status loading" id="humidityStatus">Loading...</div>
+                    </div>
+                </div>
+
+                <div id="alertSection"></div>
+
+                <div class="timestamp" id="timestamp">
+                    <span class="loading-spinner"></span> Fetching latest data...
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <h3>Project Details</h3>
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h4>Hardware Setup</h4>
+                    <ul>
+                        <li>Arduino Uno microcontroller</li>
+                        <li>DHT22 temperature & humidity sensor</li>
+                        <li>I²C 16×2 LCD display</li>
+                        <li>Python serial client for data transmission</li>
+                    </ul>
+                    <div class="tech-stack">
+                        <span class="tech-badge">Arduino</span>
+                        <span class="tech-badge">DHT22</span>
+                        <span class="tech-badge">Python</span>
+                        <span class="tech-badge">Grafana Cloud</span>
+                        <span class="tech-badge">Loki</span>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Future Enhancements</h4>
+                    <ul>
+                        <li>Automated alerts for threshold violations</li>
+                        <li>Integration with fans and misting systems</li>
+                        <li>Historical data analysis and trends</li>
+                        <li>Multi-sensor support for larger greenhouses</li>
+                        <li>Mobile app for remote monitoring</li>
+                        <li>ML-based predictive climate control</li>
+                    </ul>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Siren Alert -->
+    <div class="siren-alert" id="sirenAlert">
+        <div class="siren-light"></div>
+        <div class="siren-text">ALERT: Conditions Out of Range!</div>
+        <button class="siren-mute-btn" onclick="muteSiren()">Mute Alert</button>
+    </div>
+
+    <script>
+        // Siren Alert Control
+        let sirenMuted = false;
+        let sirenAudioContext = null;
+        let sirenOscillator = null;
+        let sirenGainNode = null;
+
+        function createSirenSound() {
+            if (sirenAudioContext) return;
+            
+            try {
+                sirenAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                sirenGainNode = sirenAudioContext.createGain();
+                sirenGainNode.connect(sirenAudioContext.destination);
+                sirenGainNode.gain.value = 0.3; // Volume control
+            } catch (e) {
+                console.log('Web Audio API not supported:', e);
+            }
+        }
+
+        function startSiren() {
+            if (sirenMuted || !sirenAudioContext) return;
+            
+            try {
+                if (sirenOscillator) {
+                    sirenOscillator.stop();
+                }
+                
+                // Create oscillator for siren sound
+                sirenOscillator = sirenAudioContext.createOscillator();
+                sirenOscillator.type = 'sine';
+                sirenOscillator.frequency.setValueAtTime(800, sirenAudioContext.currentTime);
+                
+                // Create modulation for siren effect
+                const modulation = sirenAudioContext.createOscillator();
+                modulation.type = 'sine';
+                modulation.frequency.setValueAtTime(2, sirenAudioContext.currentTime);
+                
+                const modulationGain = sirenAudioContext.createGain();
+                modulationGain.gain.setValueAtTime(400, sirenAudioContext.currentTime);
+                
+                modulation.connect(modulationGain);
+                modulationGain.connect(sirenOscillator.frequency);
+                
+                sirenOscillator.connect(sirenGainNode);
+                sirenOscillator.start();
+                modulation.start();
+                
+                // Store modulation for cleanup
+                sirenOscillator._modulation = modulation;
+            } catch (e) {
+                console.log('Error starting siren:', e);
+            }
+        }
+
+        function stopSiren() {
+            try {
+                if (sirenOscillator) {
+                    if (sirenOscillator._modulation) {
+                        sirenOscillator._modulation.stop();
+                    }
+                    sirenOscillator.stop();
+                    sirenOscillator = null;
+                }
+            } catch (e) {
+                console.log('Error stopping siren:', e);
+            }
+        }
+
+        function muteSiren() {
+            sirenMuted = !sirenMuted;
+            const btn = document.querySelector('.siren-mute-btn');
+            
+            if (sirenMuted) {
+                stopSiren();
+                btn.textContent = 'Unmute Alert';
+                btn.style.background = '#27ae60';
+            } else {
+                btn.textContent = 'Mute Alert';
+                btn.style.background = '#2c3e50';
+                // Re-check if alert should be active
+                const temp = parseFloat(document.getElementById('tempValue').textContent);
+                const humidity = parseFloat(document.getElementById('humidityValue').textContent);
+                if (!isNaN(temp) && !isNaN(humidity)) {
+                    checkSirenAlert(temp, humidity);
+                }
+            }
+        }
+
+        function checkSirenAlert(temp, humidity) {
+            const sirenAlert = document.getElementById('sirenAlert');
+            
+            // Check if conditions are outside optimal range
+            const tempOutOfRange = temp !== null && (temp < OPTIMAL_TEMP_MIN || temp > OPTIMAL_TEMP_MAX);
+            const humidityOutOfRange = humidity !== null && (humidity < OPTIMAL_HUMIDITY_MIN || humidity > OPTIMAL_HUMIDITY_MAX);
+            
+            if ((tempOutOfRange || humidityOutOfRange) && !sirenMuted) {
+                sirenAlert.classList.add('active');
+                startSiren();
+            } else {
+                sirenAlert.classList.remove('active');
+                stopSiren();
+            }
+        }
+
+        // Initialize siren sound on user interaction (required by browsers)
+        document.addEventListener('click', function() {
+            createSirenSound();
+        }, { once: true });
+
+        // Configuration
+        const API_ENDPOINT = 'http://localhost:8000/api/current';
+        const OPTIMAL_TEMP_MIN = 18;
+        const OPTIMAL_TEMP_MAX = 25;
+        const WARNING_TEMP_MIN = 15;
+        const WARNING_TEMP_MAX = 28;
+        const OPTIMAL_HUMIDITY_MIN = 40;
+        const OPTIMAL_HUMIDITY_MAX = 70;
+        const WARNING_HUMIDITY_MIN = 30;
+        const WARNING_HUMIDITY_MAX = 80;
+
+        // Update readings display
+        function updateReadings(temp, humidity, timestamp) {
+            // Update temperature
+            document.getElementById('tempValue').textContent = temp !== null ? temp.toFixed(1) : '--';
+            const tempStatus = getReadingStatus(temp, 'temp');
+            const tempStatusEl = document.getElementById('tempStatus');
+            tempStatusEl.className = 'reading-status ' + tempStatus.class;
+            tempStatusEl.textContent = tempStatus.text;
+
+            // Update humidity
+            document.getElementById('humidityValue').textContent = humidity !== null ? humidity.toFixed(1) : '--';
+            const humidityStatus = getReadingStatus(humidity, 'humidity');
+            const humidityStatusEl = document.getElementById('humidityStatus');
+            humidityStatusEl.className = 'reading-status ' + humidityStatus.class;
+            humidityStatusEl.textContent = humidityStatus.text;
+
+            // Update timestamp
+            if (timestamp) {
+                const date = new Date(timestamp);
+                document.getElementById('timestamp').innerHTML = 
+                    `Last updated: ${date.toLocaleString()}`;
+            }
+
+            // Update overall status
+            updateOverallStatus(temp, humidity);
+
+            // Generate alerts
+            generateAlerts(temp, humidity);
+
+            // Check and trigger siren alert
+            checkSirenAlert(temp, humidity);
+        }
+
+        // Get status for individual reading
+        function getReadingStatus(value, type) {
+            if (value === null || value === undefined) {
+                return { class: 'loading', text: 'No data' };
+            }
+
+            let min, max, warnMin, warnMax;
+            if (type === 'temp') {
+                min = OPTIMAL_TEMP_MIN;
+                max = OPTIMAL_TEMP_MAX;
+                warnMin = WARNING_TEMP_MIN;
+                warnMax = WARNING_TEMP_MAX;
+            } else {
+                min = OPTIMAL_HUMIDITY_MIN;
+                max = OPTIMAL_HUMIDITY_MAX;
+                warnMin = WARNING_HUMIDITY_MIN;
+                warnMax = WARNING_HUMIDITY_MAX;
+            }
+
+            if (value < warnMin || value > warnMax) {
+                return { class: 'danger', text: 'Critical' };
+            } else if (value < min || value > max) {
+                return { class: 'warning', text: 'Warning' };
+            } else {
+                return { class: 'optimal', text: 'Optimal' };
+            }
+        }
+
+        // Update overall status indicator
+        function updateOverallStatus(temp, humidity) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            const statusDesc = document.getElementById('statusDescription');
+
+            if (temp === null || humidity === null) {
+                indicator.className = 'status-indicator comfortable';
+                statusText.textContent = 'Monitoring...';
+                statusDesc.textContent = 'Waiting for sensor data...';
+                return;
+            }
+
+            let status = 'comfortable';
+            let text = 'Conditions Optimal';
+            let description = 'Temperature and humidity are within optimal ranges for most crops.';
+
+            if (temp > WARNING_TEMP_MAX || temp < WARNING_TEMP_MIN || 
+                humidity > WARNING_HUMIDITY_MAX || humidity < WARNING_HUMIDITY_MIN) {
+                status = 'danger';
+                text = 'Action Required';
+                description = 'Conditions are outside optimal ranges. Immediate action needed to protect crops.';
+            } else if (temp > OPTIMAL_TEMP_MAX || temp < OPTIMAL_TEMP_MIN || 
+                       humidity > OPTIMAL_HUMIDITY_MAX || humidity < OPTIMAL_HUMIDITY_MIN) {
+                status = 'warning';
+                text = 'Monitor Closely';
+                description = 'Conditions are approaching limits. Keep monitoring and be ready to adjust if needed.';
+            }
+
+            indicator.className = 'status-indicator ' + status;
+            statusText.textContent = text;
+            statusDesc.textContent = description;
+        }
+
+        // Generate alerts based on readings
+        function generateAlerts(temp, humidity) {
+            const alertSection = document.getElementById('alertSection');
+            const alerts = [];
+
+            if (temp === null || humidity === null) {
+                alertSection.innerHTML = '';
+                return;
+            }
+
+            // Temperature alerts
+            if (temp > WARNING_TEMP_MAX) {
+                alerts.push({
+                    type: 'danger',
+                    icon: '🔥',
+                    title: 'High Temperature Alert',
+                    message: `Temperature is ${temp.toFixed(1)}°C, which is too high for most crops.`,
+                    actions: [
+                        'Increase ventilation or open windows',
+                        'Activate cooling fans if available',
+                        'Provide shade to reduce heat stress',
+                        'Water plants to help cool the environment'
+                    ]
+                });
+            } else if (temp < WARNING_TEMP_MIN) {
+                alerts.push({
+                    type: 'danger',
+                    icon: '❄️',
+                    title: 'Low Temperature Alert',
+                    message: `Temperature is ${temp.toFixed(1)}°C, which is too low for most crops.`,
+                    actions: [
+                        'Close windows and doors to retain heat',
+                        'Activate heating system if available',
+                        'Cover plants with protective sheets',
+                        'Move sensitive plants to warmer area'
+                    ]
+                });
+            } else if (temp > OPTIMAL_TEMP_MAX) {
+                alerts.push({
+                    type: 'warning',
+                    icon: '🌡️',
+                    title: 'Temperature Warning',
+                    message: `Temperature is ${temp.toFixed(1)}°C, approaching the upper limit.`,
+                    actions: [
+                        'Monitor closely for signs of heat stress',
+                        'Ensure adequate ventilation',
+                        'Consider increasing watering frequency'
+                    ]
+                });
+            } else if (temp < OPTIMAL_TEMP_MIN) {
+                alerts.push({
+                    type: 'warning',
+                    icon: '🌡️',
+                    title: 'Temperature Warning',
+                    message: `Temperature is ${temp.toFixed(1)}°C, approaching the lower limit.`,
+                    actions: [
+                        'Monitor for cold stress symptoms',
+                        'Check heating systems',
+                        'Consider covering plants at night'
+                    ]
+                });
+            }
+
+            // Humidity alerts
+            if (humidity > WARNING_HUMIDITY_MAX) {
+                alerts.push({
+                    type: 'danger',
+                    icon: '💧',
+                    title: 'High Humidity Alert',
+                    message: `Humidity is ${humidity.toFixed(1)}%, which promotes fungal growth.`,
+                    actions: [
+                        'Increase ventilation immediately',
+                        'Use dehumidifier if available',
+                        'Reduce watering frequency',
+                        'Check for signs of mold or mildew'
+                    ]
+                });
+            } else if (humidity < WARNING_HUMIDITY_MIN) {
+                alerts.push({
+                    type: 'danger',
+                    icon: '🏜️',
+                    title: 'Low Humidity Alert',
+                    message: `Humidity is ${humidity.toFixed(1)}%, which can cause plant dehydration.`,
+                    actions: [
+                        'Increase watering frequency',
+                        'Use misting system if available',
+                        'Place water trays near plants',
+                        'Group plants together to increase local humidity'
+                    ]
+                });
+            } else if (humidity > OPTIMAL_HUMIDITY_MAX) {
+                alerts.push({
+                    type: 'warning',
+                    icon: '💧',
+                    title: 'Humidity Warning',
+                    message: `Humidity is ${humidity.toFixed(1)}%, approaching the upper limit.`,
+                    actions: [
+                        'Monitor for condensation',
+                        'Ensure good air circulation',
+                        'Reduce watering if soil is already moist'
+                    ]
+                });
+            } else if (humidity < OPTIMAL_HUMIDITY_MIN) {
+                alerts.push({
+                    type: 'warning',
+                    icon: '💧',
+                    title: 'Humidity Warning',
+                    message: `Humidity is ${humidity.toFixed(1)}%, approaching the lower limit.`,
+                    actions: [
+                        'Monitor plant leaves for wilting',
+                        'Consider increasing misting',
+                        'Check soil moisture levels'
+                    ]
+                });
+            }
+
+            // Display alerts
+            if (alerts.length === 0) {
+                alertSection.innerHTML = `
+                    <div class="alert-section success">
+                        <div class="alert-header">
+                            <span class="alert-icon">✅</span>
+                            <span class="alert-title">All Systems Optimal</span>
+                        </div>
+                        <div class="alert-message">
+                            Temperature and humidity are within optimal ranges. Your crops are in good condition!
+                        </div>
+                    </div>
+                `;
+            } else {
+                alertSection.innerHTML = alerts.map(alert => `
+                    <div class="alert-section ${alert.type}">
+                        <div class="alert-header">
+                            <span class="alert-icon">${alert.icon}</span>
+                            <span class="alert-title">${alert.title}</span>
+                        </div>
+                        <div class="alert-message">${alert.message}</div>
+                        <div class="alert-actions">
+                            <ul>
+                                ${alert.actions.map(action => `<li>${action}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Fetch data from API
+        async function fetchData() {
+            try {
+                const response = await fetch(API_ENDPOINT);
+                const data = await response.json();
+                
+                if (data.status === 'ok') {
+                    updateReadings(data.temp, data.humidity, data.timestamp);
+                } else {
+                    throw new Error(data.message || 'Failed to fetch data');
+                }
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                // Show error state
+                document.getElementById('tempValue').textContent = '--';
+                document.getElementById('humidityValue').textContent = '--';
+                document.getElementById('tempStatus').textContent = 'API Error';
+                document.getElementById('humidityStatus').textContent = 'API Error';
+                document.getElementById('timestamp').innerHTML = 
+                    'Unable to connect to API. Please check the server or view dashboard directly.';
+                
+                // Stop siren on error
+                stopSiren();
+                document.getElementById('sirenAlert').classList.remove('active');
+                
+                const alertSection = document.getElementById('alertSection');
+                alertSection.innerHTML = `
+                    <div class="alert-section danger">
+                        <div class="alert-header">
+                            <span class="alert-icon">⚠️</span>
+                            <span class="alert-title">Connection Error</span>
+                        </div>
+                        <div class="alert-message">
+                            Unable to fetch live data from the API. Please ensure the server is running, 
+                            or click "View Full Dashboard" to see data directly from Grafana.
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Fetch data on load and then every 10 seconds
+        fetchData();
+        setInterval(fetchData, 10000);
+    </script>
+</body>
+</html>
+
